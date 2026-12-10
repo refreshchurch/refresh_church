@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { X } from 'lucide-react'
 import Link from 'next/link'
 
-export default function EventPopup({ id, imageUrl, eventUrl, delay = 4000, endDate }) {
+export default function EventPopup({ id, imageUrl, eventUrl, delay = 4000, startDate, endDate }) {
   const [isVisible, setIsVisible] = useState(false)
   const [aspectRatio, setAspectRatio] = useState(1)
   const [dimensions, setDimensions] = useState({ width: '90vw', height: 'auto' })
@@ -13,11 +13,11 @@ export default function EventPopup({ id, imageUrl, eventUrl, delay = 4000, endDa
     const now = new Date()
     const endDateTime = new Date(endDate)
 
-    if (!hasSeenPopup && now < endDateTime) {
+    if (!hasSeenPopup && (!startDate || now >= new Date(startDate)) && now < endDateTime) {
       const timer = setTimeout(() => setIsVisible(true), delay)
       return () => clearTimeout(timer)
     }
-  }, [id, delay, endDate])
+  }, [id, delay, startDate, endDate])
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -32,7 +32,7 @@ export default function EventPopup({ id, imageUrl, eventUrl, delay = 4000, endDa
           
           // Calculate dimensions that fit within viewport
           const calculateDimensions = () => {
-            const maxWidth = Math.min(window.innerWidth * 0.9, 600)
+            const maxWidth = Math.min(window.innerWidth * 0.9, window.innerWidth >= 1024 ? 1000 : 600)
             const maxHeight = window.innerHeight - 32 // Account for padding (2rem = 32px)
             
             // Calculate width and height based on aspect ratio
@@ -69,7 +69,7 @@ export default function EventPopup({ id, imageUrl, eventUrl, delay = 4000, endDa
 
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-end justify-center z-[214748363612] p-4">
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[214748363612] p-4">
       <div 
         className="relative bg-white rounded-lg shadow-lg overflow-hidden" 
         style={{
@@ -88,7 +88,7 @@ export default function EventPopup({ id, imageUrl, eventUrl, delay = 4000, endDa
           <div className="relative w-full h-full">
             <Image
               src={imageUrl}
-              alt="Event image"
+              alt="Starry Nights: Christmas at Refresh, December 23 at 5 and 6:30 PM"
               layout="fill"
               objectFit="contain"
               className="rounded-lg draggable-none"
